@@ -132,6 +132,7 @@ class Novedad(Base):
     anio        = Column(Integer)
     url         = Column(String(500), unique=True, index=True)
     estado      = Column(String(20), default="pendiente")   # pendiente / cargado / descartado
+    nota_analisis = Column(Text, nullable=True)  # motivo breve (ej: "Descartado por análisis: no es multijurisdiccional")
     detectada   = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
 

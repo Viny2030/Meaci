@@ -363,7 +363,7 @@
     <span class="count" id="count-novedades">cargando...</span>
   </div>
   <div class="aviso">
-    Resoluciones corporativas publicadas desde 2025 por el DOJ (EE. UU.) y la SFO (Reino Unido) que todavía no están en la base. Se detectan solas todos los días; no se cargan como casos hasta verificar que sean resoluciones multijurisdiccionales.
+    Resoluciones corporativas publicadas desde 2025 por el DOJ (EE. UU.) y la SFO (Reino Unido). Se detectan solas todos los días; no se cargan como casos hasta verificar que sean resoluciones multijurisdiccionales. Listado acumulativo: incluye pendientes, cargadas y descartadas (con el motivo del análisis).
   </div>
   <div class="table-wrap" id="novedades-contenedor">
     <div class="loading">Cargando novedades...</div>
@@ -1308,8 +1308,11 @@ async function cargarNovedades() {
   const d = await fetchJSON('/api/novedades');
   if (!d) return;
   const lista = d.novedades || [];
-  const rev = d.ultima_revision ? ' · última revisión ' + d.ultima_revision.slice(0,10) : '';
-  document.getElementById('count-novedades').textContent = lista.length + ' por revisar' + rev;
+  const pendientes = lista.filter(n => n.estado === 'pendiente').length;
+  const revisadas = lista.length - pendientes;
+  const fechaRev = d.ultima_revision ? d.ultima_revision.slice(0,10) : 'sin revisión aún';
+  document.getElementById('count-novedades').textContent =
+    revisadas + ' revisadas (última revisión ' + fechaRev + ') · ' + pendientes + ' a revisar';
   const cont = document.getElementById('novedades-contenedor');
   if (d.error) {
     cont.innerHTML = '<div style="padding:24px;color:var(--text3);text-align:center;font-size:13px">No se pudieron consultar las fuentes en la última revisión. Se reintenta en el próximo ciclo diario.</div>';
@@ -1320,12 +1323,15 @@ async function cargarNovedades() {
     return;
   }
   const esc = t => String(t || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const colorEstado = { pendiente: '#b58900', cargado: '#2aa198', descartado: '#93a1a1' };
   cont.innerHTML = lista.map(n => `
     <div class="alerta-row">
       <div style="min-width:60px;font-family:var(--mono);font-size:12px">${n.anio || ''}</div>
       <div style="min-width:200px;font-weight:500;font-size:12px">${esc(n.empresa)}</div>
       <div style="min-width:50px;font-size:11px;color:var(--text2)">${esc(n.fuente)}</div>
       <div style="font-size:11px;flex:1"><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.titulo)}</a></div>
+      <div style="min-width:80px;font-size:10px;font-weight:600;color:${colorEstado[n.estado] || 'var(--text3)'};text-transform:uppercase">${esc(n.estado)}</div>
+      <div style="min-width:220px;font-size:11px;color:var(--text2)">${esc(n.nota_analisis) || ''}</div>
       <div style="font-size:10px;color:var(--text3);white-space:nowrap">${n.detectada ? n.detectada.slice(0,10) : ''}</div>
     </div>`).join('');
 }

@@ -3,14 +3,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy.orm import Session
-from sqlalchemy import func, or_
+from sqlalchemy import func, or_, text
 from contextlib import asynccontextmanager
 from typing import Optional
 import os
 from pathlib import Path
 
 from .models import (
-    get_db, crear_tablas, SessionLocal, DATABASE_URL,
+    get_db, crear_tablas, SessionLocal, DATABASE_URL, engine,
     Caso, Empresa, Resolucion, PresenciaAR, Alerta, Novedad
 )
 
@@ -164,6 +164,27 @@ def _novedades_al_iniciar():
         db.close()
 
 
+def _migrar_nota_analisis():
+    """Agrega la columna novedades.nota_analisis si la tabla ya existía sin ella
+    (crear_tablas() con create_all() sólo crea tablas nuevas, no altera las
+    existentes). Funciona tanto en Postgres (Railway) como en SQLite local."""
+    try:
+        with engine.connect() as conn:
+            if engine.dialect.name == "postgresql":
+                conn.execute(text(
+                    "ALTER TABLE novedades ADD COLUMN IF NOT EXISTS nota_analisis TEXT"
+                ))
+                conn.commit()
+            else:
+                cols = conn.execute(text("PRAGMA table_info(novedades)")).fetchall()
+                if not any(col[1] == "nota_analisis" for col in cols):
+                    conn.execute(text("ALTER TABLE novedades ADD COLUMN nota_analisis TEXT"))
+                    conn.commit()
+    except Exception as e:
+        import logging
+        logging.getLogger("meaci.migracion").warning(f"No se pudo migrar nota_analisis: {e}")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     import logging
@@ -171,6 +192,7 @@ async def lifespan(app: FastAPI):
 
     # ── Startup ────────────────────────────────────────────────────────────────
     crear_tablas()
+    _migrar_nota_analisis()
 
     # Seed inicial si la DB está vacía
     db = next(get_db())
@@ -547,9 +569,10 @@ def cruce_cuits_bulk(
 
 
 @app.get("/api/novedades", tags=["Novedades"])
-def listar_novedades(estado: Optional[str] = "pendiente", db: Session = Depends(get_db)):
+def listar_novedades(estado: Optional[str] = None, db: Session = Depends(get_db)):
     """Casos publicados por el DOJ y la SFO (desde 2025) que no están en la base del MEACI.
-    Son candidatos a revisar: pueden no ser casos multijurisdiccionales."""
+    Por defecto devuelve el acumulado completo (pendientes + cargadas + descartadas,
+    cada una con su nota_analisis); pasar ?estado=pendiente para filtrar solo esas."""
     q = db.query(Novedad)
     if estado:
         q = q.filter(Novedad.estado == estado)
@@ -560,8 +583,9 @@ def listar_novedades(estado: Optional[str] = "pendiente", db: Session = Depends(
         "novedades": [
             {"id": n.id, "fuente": n.fuente, "empresa": n.empresa, "titulo": n.titulo,
              "anio": n.anio, "url": n.url, "estado": n.estado,
+             "nota_analisis": n.nota_analisis,
              "detectada": n.detectada.isoformat() if n.detectada else None}
-            for n in q.order_by(Novedad.anio.desc(), Novedad.id.desc()).all()
+            for n in q.order_by(Novedad.estado.asc(), Novedad.anio.desc(), Novedad.id.desc()).all()
         ],
     }
 
@@ -580,6 +604,7 @@ def marcar_novedad(
     novedad_id: int,
     estado: str = Query(..., description="pendiente / cargado / descartado"),
     token: str = Query(..., description="REFRESH_TOKEN de Railway"),
+    nota: Optional[str] = Query(None, description="Motivo/análisis breve (ej: por qué se descartó)"),
     db: Session = Depends(get_db),
 ):
     """Marca una novedad como revisada. Con Postgres el estado se conserva
@@ -591,8 +616,10 @@ def marcar_novedad(
     if not n:
         raise HTTPException(status_code=404, detail="Novedad no encontrada")
     n.estado = estado
+    if nota is not None:
+        n.nota_analisis = nota
     db.commit()
-    return {"id": n.id, "empresa": n.empresa, "estado": n.estado}
+    return {"id": n.id, "empresa": n.empresa, "estado": n.estado, "nota_analisis": n.nota_analisis}
 
 
 @app.get("/api/meaci-stats", tags=["Cruces"])
