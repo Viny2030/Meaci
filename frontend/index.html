@@ -720,7 +720,9 @@
 
 <!-- PAGE: MANUAL -->
 <div class="page" id="page-manual">
-<div class="section-hdr"><h2>Manual de uso</h2></div>
+<div class="section-hdr"><h2 id="manual-titulo">Manual de uso</h2>
+  <div style="display:flex;gap:6px"><button type="button" class="man-lang" data-lang="es" onclick="idiomaManual('es')" aria-pressed="true">ES</button><button type="button" class="man-lang" data-lang="en" onclick="idiomaManual('en')" aria-pressed="false">EN</button></div>
+</div>
 
 <style>
 .man-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
@@ -733,9 +735,12 @@
 .man-steps li:last-child { border-bottom:none; }
 .man-steps li span { color:var(--info-text); font-weight:500; flex-shrink:0; min-width:16px; }
 .man-code { font-family:var(--mono); font-size:11px; background:var(--bg3); padding:6px 10px; border-radius:var(--radius); color:var(--green); margin:8px 0; display:block; }
+.man-lang { font-size:11px; padding:4px 10px; border:1px solid var(--border2); border-radius:var(--radius); background:var(--bg2); color:var(--text2); cursor:pointer; }
+.man-lang[aria-pressed="true"] { background:var(--bg4); color:var(--info-text); }
 .man-tip { background:rgba(116,185,255,0.08); border-left:2px solid var(--info-border); padding:8px 12px; font-size:11px; color:var(--text2); border-radius:0; margin-top:10px; }
 </style>
 
+<div id="manual-es" lang="es">
 <div class="man-grid">
 
   <div class="man-card">
@@ -876,6 +881,117 @@
   <p style="font-size:.85em">Detalle de todas las conexiones y de cómo se verifican las cifras entre sitios: <a href="https://mapa.ecosistematransparencia.com.ar/manual#conexiones" target="_blank" rel="noopener">mapa.ecosistematransparencia.com.ar/manual#conexiones</a></p>
 </div>
 
+</div><!-- /manual-es -->
+
+<div id="manual-en" lang="en" hidden>
+<div class="man-grid">
+
+  <div class="man-card">
+    <div class="man-title"><div class="man-num">1</div>MJR cases — main table</div>
+    <div class="man-body">Lists the 31 multijurisdictional resolution cases documented by the OECD between 2008 and March 2026. Each row is a case with its company, year, resolution mechanism and presence in Argentina.</div>
+    <ul class="man-steps">
+      <li><span>›</span>Filter by country to see cases involving the USA, the UK, France, Brazil or Switzerland</li>
+      <li><span>›</span>Filter "With AR presence" to see the 15 companies with subsidiaries in Argentina</li>
+      <li><span>›</span>Click any row → opens a detail panel with every resolution and amount</li>
+      <li><span>›</span>Each resolution links directly to the official document (DOJ press release, SFO DPA, etc.)</li>
+      <li><span>›</span>The "AR alert" column shows the risk: red (&gt;USD 500M) · orange (the rest)</li>
+    </ul>
+    <div class="man-tip">Amounts per case are the announced global totals (nominal USD of the resolution year). The OECD estimates the total at more than USD 33,700M in constant 2024 USD, across 114 resolutions; the MEACI database holds the main ones of each case.</div>
+  </div>
+
+  <div class="man-card">
+    <div class="man-title"><div class="man-num">2</div>Companies — profile per entity</div>
+    <div class="man-body">Card view of each sanctioned company, filterable by sector and presence in Argentina. The "CUIT known" badge means the automatic cross-check with COMPR.AR is enabled for that company.</div>
+    <ul class="man-steps">
+      <li><span>›</span>Filter "With presence in Argentina" → 15 companies with registered subsidiaries</li>
+      <li><span>›</span>"CUIT known" badge → Siemens, ABB, SAP (3 companies with a verified CUIT)</li>
+      <li><span>›</span>Click a card → goes to the CUIT check section to verify contracts</li>
+      <li><span>›</span>Search by name or sector (e.g. "banca", "petroquímica", "aeronáutica")</li>
+    </ul>
+    <div class="man-tip">The CUIT table grows as subsidiaries are verified with AFIP.</div>
+  </div>
+
+  <div class="man-card">
+    <div class="man-title"><div class="man-num">3</div>AR presence — subsidiaries in Argentina</div>
+    <div class="man-body">Detail of the 15 sanctioned companies with a confirmed presence in Argentina. Shows the local legal name, the CUIT (tax ID) when available, and the sector. It is the basis for the cross-check with State contracts.</div>
+    <ul class="man-steps">
+      <li><span>›</span>Presence verified through AFIP, COMPR.AR or public data</li>
+      <li><span>›</span>CUIT column: orange monospace = verified CUIT; "—" = pending</li>
+      <li><span>›</span>Every company in this table has an active alert in Contratos v2</li>
+      <li><span>›</span>The verification is updated by the daily job at 06:00 Argentina time</li>
+    </ul>
+    <div class="man-tip">To add a new CUIT: edit <code>data/ocde_seed.py</code> (the company's cuits_ar field) and reload with <code>utils/reseed.py</code>.</div>
+  </div>
+
+  <div class="man-card">
+    <div class="man-title"><div class="man-num">4</div>CUIT check — real-time verification</div>
+    <div class="man-body">Enter any State supplier CUIT to check whether it belongs to an internationally sanctioned company. It answers in &lt;10ms. This is the endpoint consumed by the other 8 monitors.</div>
+    <ul class="man-steps">
+      <li><span>›</span>Enter the CUIT with or without hyphens: <code style="font-family:var(--mono);font-size:10px">33-71657893-9</code> or <code style="font-family:var(--mono);font-size:10px">33716578939</code></li>
+      <li><span>›</span>Green result → no OECD record</li>
+      <li><span>›</span>Red result → sanctioned; shows case, year and total amount</li>
+      <li><span>›</span>Examples to try: Siemens <code style="font-family:var(--mono);font-size:10px">33-71657893-9</code> · SAP <code style="font-family:var(--mono);font-size:10px">30-68516370-1</code> · ABB <code style="font-family:var(--mono);font-size:10px">30-50394816-4</code></li>
+    </ul>
+    <code class="man-code">GET /api/cruce-compr?cuit=33-71657893-9</code>
+    <div class="man-tip">The other monitors call this endpoint to add the "sancionada_ocde" flag to their supplier tables.</div>
+  </div>
+
+  <div class="man-card">
+    <div class="man-title"><div class="man-num">5</div>Alerts — active monitoring</div>
+    <div class="man-body">Lists the alerts generated automatically by the daily job. Each alert means an internationally sanctioned company is active in Argentina. They can be filtered by level and target platform.</div>
+    <ul class="man-steps">
+      <li><span>›</span>Red alert → company sanctioned for &gt;USD 500M (Siemens, Airbus, Odebrecht...)</li>
+      <li><span>›</span>Orange alert → company sanctioned for &lt;USD 500M</li>
+      <li><span>›</span>Platform shows which monitor must display the alert (contratos_v2, iri, ejecutivo)</li>
+      <li><span>›</span>The job regenerates alerts daily at 06:00 Argentina time</li>
+      <li><span>›</span>To force a manual update: <code style="font-family:var(--mono);font-size:10px">POST /api/cron?token=&lt;REFRESH_TOKEN&gt;</code> (the key is set in Railway)</li>
+    </ul>
+    <div class="man-tip">Yellow (low) alerts are reserved for a future expansion with more verified CUITs.</div>
+  </div>
+
+  <div class="man-card">
+    <div class="man-title"><div class="man-num">6</div>API — integration with other platforms</div>
+    <div class="man-body">MEACI exposes a REST API that the 8 existing monitors can consume to add international data without changing their architecture. Full documentation is at <code style="font-family:var(--mono);font-size:11px">/docs</code> (Swagger).</div>
+    <ul class="man-steps">
+      <li><span>›</span><code style="font-family:var(--mono);font-size:10px">GET /api/resumen</code> → global KPIs</li>
+      <li><span>›</span><code style="font-family:var(--mono);font-size:10px">GET /api/casos?presencia_ar=true</code> → only companies with AR subsidiaries</li>
+      <li><span>›</span><code style="font-family:var(--mono);font-size:10px">GET /api/cruce-compr?cuit=XX</code> → OECD flag by CUIT</li>
+      <li><span>›</span><code style="font-family:var(--mono);font-size:10px">GET /api/alertas?plataforma=contratos_v2</code> → filtered alerts</li>
+      <li><span>›</span><code style="font-family:var(--mono);font-size:10px">POST /api/cron?token=REFRESH_TOKEN</code> → force the daily cycle</li>
+    </ul>
+    <div class="man-tip">In production (Railway) replace localhost:8000 with the service URL. All endpoints are public GETs except /api/cron.</div>
+  </div>
+
+  <div class="man-card">
+    <div class="man-title"><div class="man-num">7</div>Daily job — automatic cycle</div>
+    <div class="man-body">The internal scheduler runs every day at 06:00 Argentina time. It checks COMPR.AR presence for companies with a known CUIT, generates new alerts and logs a summary.</div>
+    <ul class="man-steps">
+      <li><span>›</span>Job 1 — Checks CUITs against COMPR.AR (phase 1: log · phase 2: writes to the database)</li>
+      <li><span>›</span>Job 2 — Generates alerts for companies without an active alert of the same type</li>
+      <li><span>›</span>Job 3 — Looks for new DOJ and SFO resolutions (since 2025) that are not in the database and lists them in the News tab (<code style="font-family:var(--mono);font-size:10px">GET /api/novedades</code>). It does not load them as cases</li>
+      <li><span>›</span>Runs as a BackgroundScheduler in the same process as FastAPI</li>
+      <li><span>›</span>Railway restarts the service on each deploy → the job starts automatically</li>
+    </ul>
+    <code class="man-code">POST /api/cron?token=&lt;REFRESH_TOKEN&gt;  →  run now</code>
+    <div class="man-tip">For local daemon mode, uncomment scheduler.start() at the end of cron.py.</div>
+  </div>
+
+  <div class="man-card">
+    <div class="man-title"><div class="man-num">8</div>Methodology and sources</div>
+    <div class="man-body">The base data comes from the OECD 2026 report "Sanctioning foreign bribery through multijurisdictional resolutions". The DOJ, SFO and PNF scrapers detect new cases; they are loaded into the database by hand, after being verified.</div>
+    <ul class="man-steps">
+      <li><span>›</span>Static seed: the 31 OECD cases with their main resolutions (73 of the 114 in the report) · loaded at startup</li>
+      <li><span>›</span>DOJ: list of Corporate Enforcement Actions (daily in the app + weekly summary in GitHub Actions) → News tab</li>
+      <li><span>›</span>SFO (United Kingdom): DPAs through the gov.uk content API (daily) → News tab</li>
+      <li><span>›</span>PNF (France): the official CJIP list mixes environmental, tax and municipal cases with transnational bribery; it is not queried automatically, so as not to fill News with unrelated cases</li>
+      <li><span>›</span>Matcher: exact CUIT first · RapidFuzz token_sort_ratio threshold 80</li>
+      <li><span>›</span>Amounts per case: announced global totals, in nominal USD. OECD total: more than USD 33,700M (constant 2024 USD)</li>
+    </ul>
+    <div class="man-tip">Academic reference: Monteverde, V.H. (2021). Journal of Financial Crime, Vol. 28 No. 2, pp. 580-592. DOI: 10.1108/JFC-03-2020-0054</div>
+  </div>
+
+</div>
+
 <div id="red-casos-en" class="man-card" style="margin-top:14px;font-size:12px;color:var(--text2);line-height:1.7">
   <h3 style="font-size:13px;font-weight:500;color:var(--text);margin:10px 0 6px">🕸️ Cases and jurisdictions network</h3>
   <p>This is the site's <strong>information</strong> graph (the <a href="/red?lang=en" style="color:var(--info-text)">Red de casos</a> page). Each <strong>circle</strong> is one of the 31 transnational bribery cases resolved in several countries, labelled with the sanctioned company; the 15 with a presence in Argentina are shown in <strong style="color:var(--danger-text)">red</strong>. Each <strong>square</strong> is one of the 12 countries involved.</p>
@@ -907,6 +1023,7 @@
   <ul><li>OECD 2026 report (MJR)</li><li>DOJ (FCPA), SFO, PNF</li></ul>
   <p style="font-size:.85em">Every connection in detail, and how figures are cross-checked between sites: <a href="https://mapa.ecosistematransparencia.com.ar/en/manual#conexiones" target="_blank" rel="noopener">mapa.ecosistematransparencia.com.ar/en/manual#conexiones</a></p>
 </div>
+</div><!-- /manual-en -->
 </div>
 
 <!-- AUTOR Y DONACIONES -->
@@ -1354,16 +1471,24 @@ function showPage(id) {
   window.scrollTo(0, 0);
 }
 
+function idiomaManual(lang) {
+  for (const l of ['es', 'en']) document.getElementById('manual-' + l).hidden = l !== lang;
+  document.querySelectorAll('.man-lang').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  document.getElementById('manual-titulo').textContent = lang === 'en' ? 'User manual' : 'Manual de uso';
+}
+
 // Abrir una pestaña, o una sección de una pestaña, desde el enlace (#manual, #red-casos, …)
 function abrirDesdeHash() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (!h) return;
   if (document.getElementById('page-' + h)) return showPage(h);
   const el = document.getElementById(h);
+  if (el && el.closest('#manual-en')) idiomaManual('en');
   const pg = el && el.closest('.page');
   if (pg) { showPage(pg.id.slice(5)); el.scrollIntoView(); }
 }
 window.addEventListener('hashchange', abrirDesdeHash);
+if (new URLSearchParams(location.search).get('lang') === 'en') idiomaManual('en');
 
 // Inicializar
 cargarResumen();
