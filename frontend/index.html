@@ -290,7 +290,7 @@
     <span class="count" id="count-presencia">cargando...</span>
   </div>
   <div class="aviso">
-    Nota metodológica: presencia verificada vía AFIP (filial registrada), COMPR.AR (contrato activo), o datos públicos. El cruce por CUIT es el método principal — la tabla de correspondencia CUIT_AR → entidad OCDE se actualiza manualmente.
+    Nota metodológica: presencia verificada por el CUIT de la filial (Boletín Oficial o cuitonline), COMPR.AR (contrato activo) o datos públicos. El cruce por CUIT es el método principal — la tabla de correspondencia CUIT_AR → entidad OCDE se actualiza manualmente.
   </div>
   <div class="table-wrap">
     <table>
@@ -777,14 +777,14 @@
       <li><span>›</span>Clic en una card → va a la sección Cruce CUIT para verificar contratos</li>
       <li><span>›</span>Buscar por nombre o sector (ej: "banca", "petroquímica", "aeronáutica")</li>
     </ul>
-    <div class="man-tip">La tabla de CUITs se amplía a medida que se verifican filiales en AFIP.</div>
+    <div class="man-tip">La tabla de CUITs se amplía a medida que se verifican filiales en fuentes públicas (Boletín Oficial, cuitonline).</div>
   </div>
 
   <div class="man-card">
     <div class="man-title"><div class="man-num">3</div>Presencia AR — filiales en Argentina</div>
     <div class="man-body">Detalle de las 15 empresas sancionadas con presencia confirmada en Argentina. Muestra razón social local, CUIT si está disponible, y sector. Es la base para el cruce con contratos del Estado.</div>
     <ul class="man-steps">
-      <li><span>›</span>Presencia verificada vía AFIP, COMPR.AR o datos públicos</li>
+      <li><span>›</span>Presencia verificada por el CUIT de la filial, COMPR.AR o datos públicos</li>
       <li><span>›</span>Columna CUIT: monospace naranja = CUIT verificado; "—" = pendiente</li>
       <li><span>›</span>Todas las empresas de esta tabla tienen alerta activa en Contratos v2</li>
       <li><span>›</span>La verificación se actualiza con el cron diario a las 06:00 AR</li>
@@ -923,14 +923,14 @@
       <li><span>›</span>Click a card → goes to the CUIT check section to verify contracts</li>
       <li><span>›</span>Search by name or sector (e.g. "banca", "petroquímica", "aeronáutica")</li>
     </ul>
-    <div class="man-tip">The CUIT table grows as subsidiaries are verified with AFIP.</div>
+    <div class="man-tip">The CUIT table grows as subsidiaries are verified in public sources (Official Gazette, cuitonline).</div>
   </div>
 
   <div class="man-card">
     <div class="man-title"><div class="man-num">3</div>AR presence — subsidiaries in Argentina</div>
     <div class="man-body">Detail of the 15 sanctioned companies with a confirmed presence in Argentina. Shows the local legal name, the CUIT (tax ID) when available, and the sector. It is the basis for the cross-check with State contracts.</div>
     <ul class="man-steps">
-      <li><span>›</span>Presence verified through AFIP, COMPR.AR or public data</li>
+      <li><span>›</span>Presence verified through the subsidiary's tax ID (CUIT), COMPR.AR or public data</li>
       <li><span>›</span>CUIT column: orange monospace = verified CUIT; "—" = pending</li>
       <li><span>›</span>Every company in this table has an active alert in Contratos v2</li>
       <li><span>›</span>The verification is updated by the daily job at 06:00 Argentina time</li>
