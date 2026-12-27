@@ -1051,7 +1051,7 @@
 
   <!-- Aviso experimental -->
   <div style="background:rgba(255,159,67,0.08);border:1px solid rgba(255,159,67,0.25);border-radius:var(--radius);padding:12px 16px;margin-bottom:28px;font-size:12px;color:var(--warn-text);line-height:1.7;">
-    <strong>Nota:</strong> Esta herramienta es de carácter <strong>experimental y académico</strong>. Los datos provienen de fuentes públicas oficiales. Los resultados son <strong>indicadores algorítmicos de riesgo</strong> — no implican juicio de valor, acusación ni determinación de responsabilidad sobre ninguna empresa, organismo o persona. El objetivo es promover la <strong>transparencia y el debate informado</strong>.
+    <span class="av-es"><strong>Nota:</strong> Esta herramienta es de carácter <strong>experimental y académico</strong>. Los datos provienen de fuentes públicas oficiales. Los resultados son <strong>indicadores algorítmicos de riesgo</strong> — no implican juicio de valor, acusación ni determinación de responsabilidad sobre ninguna empresa, organismo o persona. El objetivo es promover la <strong>transparencia y el debate informado</strong>.</span><span class="av-en" lang="en" hidden><strong>Note:</strong> This tool is <strong>experimental and academic</strong>. The data come from official public sources. The results are <strong>algorithmic risk indicators</strong> — they imply no value judgement, accusation or finding of liability about any company, agency or person. The aim is to promote <strong>transparency and informed debate</strong>.</span>
   </div>
 
   <!-- Bloque autor -->
@@ -1503,7 +1503,10 @@ function idiomaManual(lang) {
   for (const l of ['es', 'en']) document.getElementById('manual-' + l).hidden = l !== lang;
   document.querySelectorAll('.man-lang').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   document.getElementById('manual-titulo').textContent = lang === 'en' ? 'User manual' : 'Manual de uso';
+  for (const l of ['es', 'en']) document.querySelectorAll('.av-' + l).forEach(e => e.hidden = l !== lang);
 }
+
+if (new URLSearchParams(location.search).get('lang') === 'en') idiomaManual('en');
 
 // Abrir una pestaña, o una sección de una pestaña, desde el enlace (#manual, #red-casos, …)
 function abrirDesdeHash() {
