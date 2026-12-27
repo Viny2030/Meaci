@@ -104,7 +104,7 @@ def _run_cron():
                 descripcion=(
                     f"{emp.nombre_matriz} sancionada en caso {c.nombre_caso} "
                     f"({c.anio_resolucion}) — USD {c.monto_total_usd}M. "
-                    f"Filiales AR: {emp.filiales_ar}"
+                    f"Filiales AR: {', '.join(json.loads(emp.filiales_ar or '[]')) or 'sin razón social cargada'}"
                 ),
                 datos_extra=json.dumps({
                     "caso_id": c.id,

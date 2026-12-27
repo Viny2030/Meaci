@@ -79,7 +79,7 @@ def job_generar_alertas():
                         descripcion=(
                             f"{emp.nombre_matriz} sancionada en caso {caso_ref.nombre_caso} "
                             f"({caso_ref.anio_resolucion}) — USD {caso_ref.monto_total_usd}M. "
-                            f"Filiales AR: {emp.filiales_ar}"
+                            f"Filiales AR: {', '.join(json.loads(emp.filiales_ar or '[]')) or 'sin razón social cargada'}"
                         ),
                         datos_extra=json.dumps({
                             "caso_id": caso_ref.id,

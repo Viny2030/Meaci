@@ -115,6 +115,8 @@
   .alerta-row:hover { background: var(--bg2); cursor: pointer; }
 
   /* AVISO */
+  .aviso a { color: inherit; text-decoration: underline; }
+  .alerta-row a { color: var(--info-text); }
   .aviso { background: rgba(255,159,67,0.08); border-left: 2px solid var(--warn-border); padding: 10px 14px; font-size: 12px; color: var(--warn-text); margin-bottom: 16px; }
 
   /* FOOTER */
@@ -1434,7 +1436,7 @@ async function cargarAlertas() {
       <div style="min-width:80px">${nivelPill(a.nivel)}</div>
       <div style="min-width:140px;font-weight:500;font-size:12px">${a.empresa}</div>
       <div style="min-width:110px;font-size:11px;color:var(--text2)">${a.plataforma}</div>
-      <div style="font-size:11px;flex:1">${a.descripcion}</div>
+      <div style="font-size:11px;flex:1">${legible(a.descripcion)}</div>
       <div style="font-size:10px;color:var(--text3);white-space:nowrap">${a.fecha_deteccion ? a.fecha_deteccion.slice(0,10) : ''}</div>
     </div>`).join('');
 }
@@ -1462,13 +1464,21 @@ async function cargarNovedades() {
   cont.innerHTML = lista.map(n => `
     <div class="alerta-row">
       <div style="min-width:60px;font-family:var(--mono);font-size:12px">${n.anio || ''}</div>
-      <div style="min-width:200px;font-weight:500;font-size:12px">${esc(n.empresa)}</div>
+      <div style="min-width:150px;max-width:150px;font-weight:500;font-size:12px">${esc(n.empresa)}</div>
       <div style="min-width:50px;font-size:11px;color:var(--text2)">${esc(n.fuente)}</div>
-      <div style="font-size:11px;flex:1"><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.titulo)}</a></div>
+      <div style="font-size:11px;flex:1;min-width:200px"><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.titulo)}</a></div>
       <div style="min-width:80px;font-size:10px;font-weight:600;color:${colorEstado[n.estado] || 'var(--text3)'};text-transform:uppercase">${esc(n.estado)}</div>
-      <div style="min-width:220px;font-size:11px;color:var(--text2)">${esc(n.nota_analisis) || ''}</div>
+      <div style="flex:1;min-width:140px;font-size:11px;color:var(--text2)">${esc(n.nota_analisis) || ''}</div>
       <div style="font-size:10px;color:var(--text3);white-space:nowrap">${n.detectada ? n.detectada.slice(0,10) : ''}</div>
     </div>`).join('');
+}
+
+// Las alertas guardadas traen las filiales como lista JSON ("[\"X S.A.\"]" o "[]").
+function legible(texto) {
+  return String(texto || '').replace(/Filiales AR: (\[.*\])/, (todo, lista) => {
+    try { return 'Filiales AR: ' + (JSON.parse(lista).join(', ') || 'sin razón social cargada'); }
+    catch (e) { return todo; }
+  });
 }
 
 function filtrarAlertas() {
